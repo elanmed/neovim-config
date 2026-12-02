@@ -2,6 +2,13 @@ require "first"
 require("helpers").utils.require_dir "shared"
 require "barebones"
 
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("DisableIndentation", { clear = true }),
+  callback = function(ev)
+    vim.bo[ev.buf].autoindent = false
+  end,
+})
+
 vim.g.clipboard = {
   name = "my-clipboard",
   copy = {
