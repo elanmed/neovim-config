@@ -276,6 +276,10 @@ end, { desc = "Yank the file vim.v.count below and put it on the current line", 
 vim.keymap.set("n", "<C-j>", "<C-]>", { desc = "<C-]>" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-]>", { desc = "<C-w><C-]>" })
 
+vim.keymap.set({ "n", "v" }, "<C-z>", function()
+  vim.cmd.suspend()
+end, { desc = "suspend" })
+
 vim.keymap.set("n", "<leader>t", function()
   vim.cmd.source()
   vim.notify(":source " .. vim.api.nvim_buf_get_name(0), vim.log.levels.INFO)
