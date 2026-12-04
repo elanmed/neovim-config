@@ -319,6 +319,7 @@ end
 
 T["write"]["formats a prettier filetype with the bundled prettier"] = function()
   local path = child.lua_func(test_helpers.open_file_buffer, { "const a=1;" })
+  child.lua [[vim.lsp.enable("tsc", false)]]
   child.bo.filetype = "typescript"
   child.lua_func(test_helpers.stub_async_system, {
     [prettier_command] = {

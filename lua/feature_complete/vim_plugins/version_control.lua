@@ -1,5 +1,5 @@
-vim.keymap.set("n", "]c", "<Plug>GitHunksNextHunk")
-vim.keymap.set("n", "[c", "<Plug>GitHunksPrevHunk")
+vim.keymap.set("n", "L", "<Plug>GitHunksNextHunk")
+vim.keymap.set("n", "H", "<Plug>GitHunksPrevHunk")
 vim.keymap.set("n", "gh", "<Plug>GitHunksResetHunk")
 vim.keymap.set("v", "gh", "<Plug>GitHunksResetHunk")
 vim.keymap.set("n", "ga", "<Plug>GitHunksStageHunk")
