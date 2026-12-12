@@ -65,7 +65,7 @@ h_install_package "$package_manager" jq
 h_echo doing "installing nightly"
 export PATH="$HOME/.local/bin:$PATH"
 nvvm update >/dev/null
-nvim --headless -c "packupdate!" -c "qa" >/dev/null 2>&1
+h_run_quiet "update plugins" nvim --headless -c "packupdate!" -c "qa"
 
 h_echo doing "installing language servers from package.json"
 pnpm install --yes --silent --prefix "$HOME/.dotfiles/neovim/.config/nvim/language_servers/"
@@ -114,10 +114,10 @@ h_echo doing "installing rustup"
 if ! command -v rustup >/dev/null 2>&1; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y -q >/dev/null
 else
-  rustup self update >/dev/null 2>&1
-  rustup update >/dev/null 2>&1
+  h_run_quiet "self update rustup" rustup self update
+  h_run_quiet "update rust" rustup update
 fi
 export PATH="$HOME/.cargo/bin:$PATH"
 
 h_echo doing "installing stylua"
-cargo install stylua --features luajit >/dev/null 2>&1
+h_run_quiet "install stylua" cargo install stylua --features luajit
