@@ -119,7 +119,7 @@ local fzf = function(opts)
 
   local cmd_with_record_prev_query = table.concat({
     bare_cmd,
-    ([['--bind=result:execute-silent(echo {q} > %s)']]):format(prev_query_file),
+    ([['--bind=result-final:bg-transform(echo {q} > %s)']]):format(prev_query_file),
   }, " ")
 
   local cmd_with_sink = cmd_with_record_prev_query .. " > " .. sink_temp
@@ -226,7 +226,7 @@ vim.keymap.set("n", "<leader>l", function()
 
   local marks_opts_tbl = {
     [[--delimiter='|']],
-    ([[--bind='ctrl-x:execute(%s {1})+reload(%s)']]):format(delete_mark_source, source),
+    ([[--bind='ctrl-x:reload(%s {1}; %s)']]):format(delete_mark_source, source),
   }
 
   fzf {
@@ -254,7 +254,7 @@ vim.keymap.set("n", "<leader>b", function()
   local delete_buf_source = get_fzf_script "delete_buffer"
   local bufs_opts_tbl = {
     [[--delimiter='|']],
-    ([[--bind='ctrl-x:execute(%s {1})+reload(%s)']]):format(delete_buf_source, source),
+    ([[--bind='ctrl-x:reload(%s {1}; %s)']]):format(delete_buf_source, source),
   }
 
   fzf {
@@ -511,7 +511,7 @@ vim.keymap.set("n", "<leader>i", function()
     [[--accept-nth='{2}']],
     ([[--preview='%s {2}']]):format(git_preview_script),
     [[--preview-window='up:60%']],
-    [[--bind='ctrl-x:execute-silent(git restore --staged --worktree {2}; git clean -f {2})+reload(git status --short --untracked-files)']],
+    [[--bind='ctrl-x:reload(git restore --staged --worktree {2} >/dev/null; git clean -f {2} >/dev/null; git status --short --untracked-files)']],
   }
 
   fzf {
@@ -590,12 +590,14 @@ local function rg(default_query, opts)
     "--header",
     base_header,
     ([[--bind="start:reload(%s)+unbind(ctrl-r)%s"]]):format(rg_cmd, opts.bind_start),
-    ([[--bind="change:reload(sleep 0.1; %s)+transform-header(echo %s\\\nrg\ --hidden\ --ignore-case\ {q})"]]):format(
+    ([[--bind="change:reload(sleep 0.05; %s)+bg-transform-header(echo %s\\\nrg\ --hidden\ --ignore-case\ {q})"]]):format(
       rg_cmd,
       base_header
     ),
     [[--bind="ctrl-f:unbind(change,ctrl-f)+change-prompt(fzf> )+enable-search+rebind(ctrl-r)+transform-query(echo {q} > /tmp/rg-fzf-r; cat /tmp/rg-fzf-f)"]],
-    [[--bind="ctrl-r:unbind(ctrl-r)+change-prompt(ripgrep> )+disable-search+reload($RG_PREFIX {q} || true)+rebind(change,ctrl-f)+transform-query(echo {q} > /tmp/rg-fzf-f; cat /tmp/rg-fzf-r)"]],
+    ([[--bind="ctrl-r:unbind(ctrl-r)+change-prompt(ripgrep> )+disable-search+reload($%s {q} || true)+rebind(change,ctrl-f)+transform-query(echo {q} > /tmp/rg-fzf-f; cat /tmp/rg-fzf-r)"]]):format(
+      rg_cmd
+    ),
     [[--prompt='ripgrep> ']],
   }
   if default_query then
