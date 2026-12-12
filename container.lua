@@ -3,6 +3,8 @@ require("helpers").utils.require_dir "shared"
 require "barebones"
 require "feature_complete.vim_plugins.colorscheme"
 
+vim.o.scrolloff = 0
+
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("DisableIndentation", { clear = true }),
   callback = function(ev)
