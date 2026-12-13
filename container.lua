@@ -14,3 +14,6 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.keymap.set({ "i", "n" }, "<C-w>", "<esc>:wq<cr>", { nowait = true })
 vim.keymap.set({ "i", "n" }, "<C-t>", "<esc>:q!<cr>", { nowait = true })
+
+vim.o.showtabline = 0
+vim.o.laststatus = 0
