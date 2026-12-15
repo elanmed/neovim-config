@@ -155,14 +155,11 @@ utils.is_big_file = function(opts)
   return vim.fn.getfsize(opts.bname) > one_pt_five_mb or opts.line_count > 20000
 end
 
---- @type fun(cmd: string[], opts: vim.SystemOpts?): vim.SystemCompleted
-local system_async = vim.async.wrap(3, vim.system)
-
 --- @type fun(cmd: string[], opts: vim.SystemOpts?): vim.async.Task<string?, string?>
 async.system = function(cmd, opts)
   --- @return string?, string?
   return vim.async.run(function()
-    local out = system_async(cmd, opts)
+    local out = vim.async.await(3, vim.system, cmd, opts) --[[@as vim.SystemCompleted]]
     if out.code ~= 0 then
       local err = vim.trim(out.stderr)
       if err == "" then
@@ -177,8 +174,16 @@ async.system = function(cmd, opts)
   end)
 end
 
---- @type fun(opts: vim.ui.input.Opts?): string?
-async.ui_input = vim.async.wrap(2, vim.ui.input)
+--- @param opts vim.ui.input.Opts?
+--- @return string?
+async.ui_input = function(opts)
+  return vim.async.await(
+    -- @param callback fun(input: string?)
+    function(callback)
+      vim.ui.input(opts, callback)
+    end
+  ) --[[@as string?]]
+end
 
 --- @param callback fun(...: any): any
 --- @return fun(...: any): nil
