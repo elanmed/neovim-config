@@ -2,10 +2,6 @@ require "first"
 
 vim.o.loadplugins = false
 vim.o.shada = ""
-vim.o.scrolloff = 0
-vim.o.autoindent = false
-vim.o.showtabline = 0
-vim.o.laststatus = 0
 
 vim.cmd.filetype "off"
 vim.cmd.syntax "off"
@@ -18,6 +14,11 @@ require "shared/pairs"
 require "barebones"
 require "feature_complete.vim_plugins.colorscheme"
 
+vim.o.scrolloff = 0
+vim.o.autoindent = false
+vim.o.showtabline = 0
+vim.o.laststatus = 0
+
 vim.keymap.set({ "i", "n" }, "<C-w>", "<esc>:wq<cr>", { nowait = true })
 vim.keymap.set({ "i", "n" }, "<C-t>", "<esc>:q!<cr>", { nowait = true })
 
@@ -29,7 +30,7 @@ vim.api.nvim_create_autocmd({ "VimEnter", "TextChanged", "TextChangedI", "VimRes
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_get_current_buf()
     vim.api.nvim_buf_clear_namespace(buf, bottom_align_ns, 0, -1)
-    local padding = vim.api.nvim_win_get_height(win) - vim.api.nvim_win_text_height(win, {}).all
+    local padding = vim.api.nvim_win_get_height(win) - 2 - vim.api.nvim_win_text_height(win, {}).all
     if padding <= 0 then
       return
     end
