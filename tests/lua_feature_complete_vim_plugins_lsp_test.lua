@@ -358,6 +358,47 @@ const a=1;
   MiniTest.expect.equality(child.fn.readfile(path), { "const a = 1;" })
 end
 
+T["write"]["formats a prettier filetype with bun when the working directory has .bunfmt"] = function()
+  local path = child.lua_func(test_helpers.open_file_buffer, { "const a=1;" })
+  child.lua [[vim.lsp.enable("tsc", false)]]
+  child.bo.filetype = "typescript"
+  local dir = test_helpers.make_temp_dir()
+  vim.fn.writefile({}, vim.fs.joinpath(dir, ".bunfmt"))
+  child.fn.chdir(dir)
+  child.lua_func(test_helpers.stub_async_system, {
+    bun = {
+      stdout = [[
+const a = 1;
+]],
+    },
+  })
+
+  child.lua_func(run_module_fn, "write")
+
+  MiniTest.expect.equality(test_helpers.get_calls(child, "async_system_calls"), {
+    {
+      name = "system",
+      args = {
+        { "bun", "fmt", "--no-script", "--stdin-filepath", path },
+        {
+          stdin = [[
+const a=1;
+]],
+          text = true,
+        },
+      },
+    },
+  })
+  MiniTest.expect.equality(test_helpers.get_calls(child, "notifications"), {
+    {
+      name = "notify",
+      args = { "[bun] applying minimal diff, writing", vim.log.levels.INFO },
+    },
+  })
+  test_helpers.expect_lines(child, { "const a = 1;" })
+  MiniTest.expect.equality(child.fn.readfile(path), { "const a = 1;" })
+end
+
 T["write"]["formats a lua file with stylua"] = function()
   local path = child.lua_func(test_helpers.open_file_buffer, { "local  a=1" })
   child.bo.filetype = "lua"

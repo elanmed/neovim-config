@@ -231,6 +231,32 @@ local lsp_ft = {
 }
 
 --- @return boolean
+M.has_bunfmt = function()
+  return vim.fn.filereadable(vim.fs.joinpath(vim.fn.getcwd(), ".bunfmt")) == 1
+end
+
+--- @return string[]
+M.js_formatter_cmd = function()
+  local path = vim.api.nvim_buf_get_name(0)
+
+  if M.has_bunfmt() then
+    return { "bun", "fmt", "--no-script", "--stdin-filepath", path }
+  end
+
+  return {
+    vim.fs.joinpath(
+      vim.fn.stdpath "config",
+      "language_servers",
+      "node_modules",
+      ".bin",
+      "prettier"
+    ),
+    "--stdin-filepath",
+    path,
+  }
+end
+
+--- @return boolean
 M.write = function()
   if vim.bo.readonly then
     vim.notify("Aborting, readonly", vim.log.levels.WARN)
@@ -255,17 +281,7 @@ M.write = function()
     vim.notify("Bigfile, writing", vim.log.levels.INFO)
     vim.cmd.write { mods = { silent = true } }
   elseif vim.list_contains(prettier_ft, vim.bo.filetype) then
-    M.format_with_cli {
-      vim.fs.joinpath(
-        vim.fn.stdpath "config",
-        "language_servers",
-        "node_modules",
-        ".bin",
-        "prettier"
-      ),
-      "--stdin-filepath",
-      vim.api.nvim_buf_get_name(0),
-    }
+    M.format_with_cli(M.js_formatter_cmd())
   elseif vim.list_contains(stylua_ft, vim.bo.filetype) then
     M.format_with_cli { "stylua", "-" }
   elseif vim.list_contains(lsp_ft, vim.bo.filetype) then
