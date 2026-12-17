@@ -90,24 +90,38 @@ if [[ -z $asset_name || -z $download_url ]]; then
   exit 1
 fi
 
+if [[ -z $expected_sha || $expected_sha == "null" ]]; then
+  h_echo error "the $asset_name release has no sha256 digest to verify against"
+  exit 1
+fi
+
 lua_ls_dir="$HOME/.dotfiles/neovim/.config/nvim/language_servers/lua-language-server-release"
-lua_ls_tar="$HOME/.dotfiles/neovim/.config/nvim/language_servers/$asset_name"
+lua_ls_tar=$(mktemp)
+lua_ls_tmp_dir=$(mktemp -d)
 
-rm -rf "$lua_ls_dir"
-mkdir -p "$lua_ls_dir"
-
-curl --silent --location --output "$lua_ls_tar" "$download_url"
+# the working language server stays in place until a verified copy is ready
+curl --silent --location --fail --output "$lua_ls_tar" "$download_url" ||
+  h_throw_error "failed to download $asset_name"
 
 actual_sha="sha256:$(openssl dgst -sha256 "$lua_ls_tar" | awk '{print $NF}')"
 
 if [[ $actual_sha != "$expected_sha" ]]; then
-  rm -f "$lua_ls_tar"
+  rm -rf "$lua_ls_tar" "$lua_ls_tmp_dir"
   h_echo error "downloaded lua_ls sha _does not_ match the expected sha"
   exit 1
 fi
 
-tar --extract --gzip --file "$lua_ls_tar" --directory "$lua_ls_dir" >/dev/null
+tar --extract --gzip --file "$lua_ls_tar" --directory "$lua_ls_tmp_dir" >/dev/null ||
+  h_throw_error "failed to extract $asset_name"
 rm -f "$lua_ls_tar"
+
+if [[ ! -x $lua_ls_tmp_dir/bin/lua-language-server ]]; then
+  rm -rf "$lua_ls_tmp_dir"
+  h_throw_error "$asset_name did not contain bin/lua-language-server"
+fi
+
+rm -rf "$lua_ls_dir"
+mv "$lua_ls_tmp_dir" "$lua_ls_dir"
 
 h_echo doing "installing rustup"
 # https://rustup.rs/
