@@ -112,7 +112,11 @@ rm -f "$lua_ls_tar"
 h_echo doing "installing rustup"
 # https://rustup.rs/
 if ! command -v rustup >/dev/null 2>&1; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y -q >/dev/null
+  rustup_installer=$(mktemp)
+  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$rustup_installer" ||
+    h_throw_error "failed to download the rustup installer"
+  h_run_quiet "install rustup" sh "$rustup_installer" -s -- -y -q
+  rm -f "$rustup_installer"
 else
   h_run_quiet "self update rustup" rustup self update
   h_run_quiet "update rust" rustup update
