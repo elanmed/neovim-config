@@ -2,13 +2,11 @@
 # set -euo pipefail
 source "$HOME/.dotfiles/_helpers.sh"
 
-usage="usage: ./bootstrap.sh -p brew|dnf|apt -d mate|gnome|macos|headless"
+usage="usage: ./bootstrap.sh -p brew|dnf|apt"
 
-desktop_envs=("gnome" "mate" "macos" "headless")
 package_managers=("brew" "dnf" "apt")
 
 package_manager=""
-desktop_env=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,14 +18,6 @@ while [[ $# -gt 0 ]]; do
       package_manager="$2"
       shift 2
       ;;
-    -d)
-      if [[ -z ${2:-} ]]; then
-        h_echo error "$usage"
-        exit 1
-      fi
-      desktop_env="$2"
-      shift 2
-      ;;
     *)
       h_echo error "$usage"
       exit 1
@@ -36,16 +26,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z $package_manager ]]; then
-  h_echo error "$usage"
-  exit 1
-fi
-
-if [[ -z $desktop_env ]]; then
-  h_echo error "$usage"
-  exit 1
-fi
-
-if ! h_array_includes "$desktop_env" "${desktop_envs[@]}"; then
   h_echo error "$usage"
   exit 1
 fi
@@ -64,8 +44,12 @@ h_install_package "$package_manager" jq
 
 h_echo doing "installing nightly"
 export PATH="$HOME/.local/bin:$PATH"
-nvvm update >/dev/null
-h_run_quiet "update plugins" nvim --headless -c "packupdate!" -c "qa"
+if ! command -v nvvm >/dev/null 2>&1; then
+  h_throw_error "nvvm is not on PATH (is the neovim stow package applied?)"
+fi
+nvvm update >/dev/null || h_throw_error "failed to update the nightly neovim"
+h_run_quiet "update plugins" nvim --headless -c "packupdate!" -c "qa" ||
+  h_throw_error "failed to update neovim plugins"
 
 h_echo doing "installing language servers from package.json"
 pnpm install --yes --silent --prefix "$HOME/.dotfiles/neovim/.config/nvim/language_servers/"
@@ -138,4 +122,7 @@ fi
 export PATH="$HOME/.cargo/bin:$PATH"
 
 h_echo doing "installing stylua"
-h_run_quiet "install stylua" cargo install stylua --features luajit
+if ! command -v stylua >/dev/null 2>&1; then
+  h_run_quiet "install stylua" cargo install stylua --features luajit ||
+    h_throw_error "failed to install stylua"
+fi
