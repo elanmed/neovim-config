@@ -9,10 +9,7 @@ lint:
 	@set -eu; \
 	VIMRUNTIME="$$(nvim --headless --clean -c 'lua io.write(vim.env.VIMRUNTIME)' -c 'qa')"; \
 	export VIMRUNTIME; \
-	for path in *.lua lua after ftplugin fzf_scripts scripts tests; do \
-		[[ -e "$$path" ]] || continue; \
-		lua-language-server --check="$$path" --checklevel=Warning --configpath="$(CURDIR)/.luarc.json"; \
-	done
+	lua-language-server --check="$(CURDIR)" --checklevel=Hint --configpath="$(CURDIR)/.luarc.json"
 
 format:
 	stylua *.lua after ftplugin fzf_scripts lua scripts tests

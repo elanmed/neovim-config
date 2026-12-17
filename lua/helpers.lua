@@ -246,14 +246,14 @@ fs.readfile = function(filepath)
       table.remove(lines)
     end
 
-    local str = (function()
+    local text = (function()
       if #lines == 0 then
         return ""
       end
       return table.concat(lines, "\n") .. "\n"
     end)()
 
-    return nil, { lines = lines, str = str }
+    return nil, { lines = lines, str = text }
     --- @diagnostic enable: redundant-return-value
   end)
 end

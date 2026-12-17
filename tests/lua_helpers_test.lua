@@ -523,11 +523,11 @@ T["utils.set_and_rotate()"]["sets the clipboard and unnamed registers and rotate
   local result = child.lua_func(function()
     local helpers = require "helpers"
 
-    local test_helpers = require "tests._helpers"
+    local child_test_helpers = require "tests._helpers"
 
     local clipboard_value = nil
     local original_setreg = vim.fn.setreg
-    test_helpers.mock_child(vim.fn, {
+    child_test_helpers.mock_child(vim.fn, {
       setreg = function(register_arg, value_arg, regtype_arg)
         if register_arg == "+" then
           clipboard_value = value_arg
@@ -537,7 +537,7 @@ T["utils.set_and_rotate()"]["sets the clipboard and unnamed registers and rotate
         return original_setreg(register_arg, value_arg, regtype_arg)
       end,
     })
-    local notifications = test_helpers.stub_notify()
+    local notifications = child_test_helpers.stub_notify()
 
     for index = 0, 9 do
       vim.fn.setreg(tostring(index), "reg" .. index)
@@ -629,11 +629,13 @@ T["async.ui_input()"]["returns the value passed to the callback"] = function()
     package.loaded.helpers = nil
     local helpers_with_stubbed_input = require "helpers"
 
-    return vim.async
-      .run(function()
+    local task = vim.async.run(
+      --- @return string?
+      function()
         return helpers_with_stubbed_input.async.ui_input { prompt = "test" }
-      end)
-      :wait(1000)
+      end
+    )
+    return task:wait(1000)
   end)
 
   MiniTest.expect.equality(result, "confirmed")

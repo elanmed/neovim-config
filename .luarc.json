@@ -1,7 +1,11 @@
 {
   "runtime.version": "LuaJIT",
+  "diagnostics": {
+    "unusedLocalExclude": ["_*"]
+  },
   "workspace": {
     "library": ["lua", "$VIMRUNTIME/lua", "deps/mini.test"],
-    "ignoreSubmodules": false
+    "ignoreSubmodules": false,
+    "ignoreDir": ["language_servers", "deps"]
   }
 }
