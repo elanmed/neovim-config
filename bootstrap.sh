@@ -113,7 +113,7 @@ if ! command -v rustup >/dev/null 2>&1; then
   rustup_installer=$(mktemp)
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$rustup_installer" ||
     h_throw_error "failed to download the rustup installer"
-  h_run_quiet "install rustup" sh "$rustup_installer" -s -- -y -q
+  h_run_quiet "install rustup" sh "$rustup_installer" -y -q
   rm -f "$rustup_installer"
 else
   h_run_quiet "self update rustup" rustup self update
