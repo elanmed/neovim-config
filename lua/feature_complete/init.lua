@@ -15,6 +15,7 @@ vim.pack.add {
   "https://github.com/elanmed/quickfix-preview.nvim", -- [x]
   "https://github.com/elanmed/git-hunks.nvim", -- [x]
   "https://github.com/elanmed/git-diffs.nvim", -- [x]
+  "https://github.com/elanmed/fzf.nvim", -- [x]
 }
 
 local h = require "helpers"
