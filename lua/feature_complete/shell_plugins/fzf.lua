@@ -423,4 +423,12 @@ vim.keymap.set("n", "<leader>yw", function()
   h.utils.set_and_rotate(stripped_filename)
 end, { desc = "Yank a file name starting with `wf_modules`" })
 
-vim.ui.select = fzf.ui_select
+local single_select_opts = {
+  [[--bind='tab:up']],
+  [[--bind='shift-tab:down']],
+}
+
+vim.ui.select = fzf.ui_select_with {
+  height = 0.5,
+  options = h.tbl.extend({ [[--ghost='Select']] }, default_opts, single_select_opts),
+}
