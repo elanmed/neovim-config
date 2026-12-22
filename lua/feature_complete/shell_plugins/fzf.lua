@@ -281,18 +281,17 @@ local rg_header = table.concat({
 }, "\n")
 
 --- @class RgOpts
---- @field query? string
 --- @field bind_start? string
 --- @field exclude? string[]
 
---- @param flags string[]
+--- @param query string shell text following the base flags, e.g. "-S -F -- ''"
 --- @param opts? RgOpts
-local function rg(flags, opts)
+local function rg(query, opts)
   local rg_opts = vim.nonnil(opts, {})
   picker_title = "rg"
   fzf.rg {
-    flags = h.tbl.extend(rg_base_flags, flags),
-    query = rg_opts.query,
+    flags = rg_base_flags,
+    query = query,
     bind_start = rg_opts.bind_start,
     exclude = rg_opts.exclude,
     height = 1,
@@ -329,11 +328,11 @@ vim.keymap.set("n", "<leader>zr", function()
   fzf.replay()
 end, { desc = "fzf replay" })
 
-local exact_search_flags = { "-w", "-s", "-F" }
-local exclude_flags = { "-g", "!*test*", "-g", "!*spec*", "-g", "!*.json" }
+local exact_search_flags = "-w -s -F"
+local exclude_flags = "-g '!*test*' -g '!*spec*' -g '!*.json'"
 
 vim.keymap.set("n", "<leader>a", function()
-  rg({ "-S", "-F" }, { query = "", bind_start = "backward-char" })
+  rg("-S -F -- ''", { bind_start = "backward-char" })
 end, { desc = "fzf rg" })
 
 local exclude_import_pattern = "^[^|]*[|][^|]*[|][^|]*[|]import"
@@ -348,8 +347,7 @@ local get_exclude_cursor_pattern = function()
 end
 
 vim.keymap.set("n", "<leader>zi", function()
-  rg(h.tbl.extend(exclude_flags, { "-S", "-F" }), {
-    query = "",
+  rg(("%s -S -F -- ''"):format(exclude_flags), {
     bind_start = "backward-char",
     exclude = { exclude_import_pattern, get_exclude_cursor_pattern() },
   })
@@ -357,7 +355,9 @@ end, { desc = "fzf rg" })
 
 vim.keymap.set("n", "<leader>o", function()
   local cword = vim.fn.expand "<cword>"
-  rg(exact_search_flags, { query = cword, bind_start = "beginning-of-line" })
+  rg(("%s -- %s"):format(exact_search_flags, vim.fn.shellescape(cword)), {
+    bind_start = "beginning-of-line",
+  })
 end, { desc = "fzf rg with exact search flags" })
 
 vim.keymap.set("v", "<leader>o", function()
@@ -365,13 +365,14 @@ vim.keymap.set("v", "<leader>o", function()
   if text == "" then
     return
   end
-  rg(exact_search_flags, { query = text, bind_start = "beginning-of-line" })
+  rg(("%s -- %s"):format(exact_search_flags, vim.fn.shellescape(text)), {
+    bind_start = "beginning-of-line",
+  })
 end, { desc = "fzf rg with exact search flags" })
 
 vim.keymap.set("n", "<leader>zo", function()
   local cword = vim.fn.expand "<cword>"
-  rg(h.tbl.extend(exact_search_flags, exclude_flags), {
-    query = cword,
+  rg(("%s %s -- %s"):format(exact_search_flags, exclude_flags, vim.fn.shellescape(cword)), {
     bind_start = "beginning-of-line",
     exclude = { exclude_import_pattern, get_exclude_cursor_pattern() },
   })
@@ -382,10 +383,44 @@ vim.keymap.set("v", "<leader>zo", function()
   if text == "" then
     return
   end
-  rg(h.tbl.extend(exact_search_flags, exclude_flags), {
-    query = text,
+  rg(("%s %s -- %s"):format(exact_search_flags, exclude_flags, vim.fn.shellescape(text)), {
     bind_start = "beginning-of-line",
   })
 end, { desc = "fzf rg with exact search, exclude flags" })
+
+local function get_stripped_filename()
+  local abs_path = vim.api.nvim_buf_get_name(0)
+
+  local start_idx = abs_path:find "wf_modules"
+  if start_idx == nil then
+    vim.notify("`wf_modules` not found in the filepath!", vim.log.levels.WARN)
+    return nil
+  end
+  local stripped_start = abs_path:sub(start_idx)
+  local dot_idx = stripped_start:find "%." -- % escapes
+  if dot_idx then
+    stripped_start = stripped_start:sub(1, dot_idx - 1)
+  end
+
+  return stripped_start
+end
+
+vim.keymap.set("n", "<leader>zw", function()
+  local stripped_filename = get_stripped_filename()
+  if stripped_filename == nil then
+    return
+  end
+
+  rg(("-- %s"):format(vim.fn.shellescape(stripped_filename)))
+end, { desc = "fzf rg starting with `wf_modules`" })
+
+vim.keymap.set("n", "<leader>yw", function()
+  local stripped_filename = get_stripped_filename()
+  if stripped_filename == nil then
+    return
+  end
+
+  h.utils.set_and_rotate(stripped_filename)
+end, { desc = "Yank a file name starting with `wf_modules`" })
 
 vim.ui.select = fzf.ui_select
