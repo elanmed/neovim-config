@@ -272,35 +272,6 @@ vim.keymap.set("n", "<leader>i", function()
   }
 end, { desc = "fzf git diff" })
 
-local rg_base_flags = { "--hidden", "-i", "-g", "!.git/**/*" }
-
-local rg_header = table.concat({
-  "<C-r> (ripgrep) | <C-f> (fzf)",
-  "-i --ignore-case | -s --case-sensitive | -S --smart-case | -w --word-regexp",
-  "-F --fixed-strings | -g --glob= | -t --type= | -. --hidden",
-}, "\n")
-
---- @class RgOpts
---- @field bind_start? string
---- @field exclude? string[]
-
---- @param query string shell text following the base flags, e.g. "-S -F -- ''"
---- @param opts? RgOpts
-local function rg(query, opts)
-  local rg_opts = vim.nonnil(opts, {})
-  picker_title = "rg"
-  fzf.rg {
-    flags = rg_base_flags,
-    query = query,
-    bind_start = rg_opts.bind_start,
-    exclude = rg_opts.exclude,
-    height = 1,
-    options = h.tbl.extend(default_opts, multi_select_opts, qf_preview_opts, {
-      "--header=" .. vim.fn.shellescape(rg_header),
-    }),
-  }
-end
-
 vim.keymap.set("n", "<leader>zf", function()
   picker_title = "Qf list"
   fzf.quickfix_list {
@@ -328,8 +299,48 @@ vim.keymap.set("n", "<leader>zr", function()
   fzf.replay()
 end, { desc = "fzf replay" })
 
+local single_select_opts = {
+  [[--bind='tab:up']],
+  [[--bind='shift-tab:down']],
+}
+
+vim.ui.select = fzf.ui_select_with {
+  height = 0.5,
+  options = h.tbl.extend({ [[--ghost='Select']] }, default_opts, single_select_opts),
+}
+
+local rg_base_flags = { "--hidden", "-i", "-g", "!.git/**/*" }
+
+local rg_header = table.concat({
+  "<C-r> (ripgrep) | <C-f> (fzf)",
+  "-i --ignore-case | -s --case-sensitive | -S --smart-case | -w --word-regexp",
+  "-F --fixed-strings | -g --glob= | -t --type= | -. --hidden",
+}, "\n")
+
 local exact_search_flags = "-w -s -F"
 local exclude_flags = "-g '!*test*' -g '!*spec*' -g '!*.json'"
+
+--- @class RgOpts
+--- @field bind_start? string
+--- @field exclude? string[]
+--- @field flags? string[]
+
+--- @param query? string query box text, shell-evaluated as rg arguments, e.g. "-S -F -- "
+--- @param opts? RgOpts
+local function rg(query, opts)
+  local rg_opts = vim.nonnil(opts, {})
+  picker_title = "rg"
+  fzf.rg {
+    flags = vim.list_extend(vim.nonnil(rg_opts.flags, {}), rg_base_flags),
+    query = query,
+    bind_start = rg_opts.bind_start,
+    exclude = rg_opts.exclude,
+    height = 1,
+    options = h.tbl.extend(default_opts, multi_select_opts, qf_preview_opts, {
+      "--header=" .. vim.fn.shellescape(rg_header),
+    }),
+  }
+end
 
 vim.keymap.set("n", "<leader>a", function()
   rg("-S -F -- ''", { bind_start = "backward-char" })
@@ -350,12 +361,13 @@ vim.keymap.set("n", "<leader>zi", function()
   rg(("%s -S -F -- ''"):format(exclude_flags), {
     bind_start = "backward-char",
     exclude = { exclude_import_pattern, get_exclude_cursor_pattern() },
+    flags = { "-S", "-F" },
   })
 end, { desc = "fzf rg" })
 
 vim.keymap.set("n", "<leader>o", function()
   local cword = vim.fn.expand "<cword>"
-  rg(("%s -- %s"):format(exact_search_flags, vim.fn.shellescape(cword)), {
+  rg(("%s -- %s "):format(exact_search_flags, vim.fn.shellescape(cword)), {
     bind_start = "beginning-of-line",
   })
 end, { desc = "fzf rg with exact search flags" })
@@ -365,14 +377,14 @@ vim.keymap.set("v", "<leader>o", function()
   if text == "" then
     return
   end
-  rg(("%s -- %s"):format(exact_search_flags, vim.fn.shellescape(text)), {
+  rg(("%s -- %s "):format(exact_search_flags, vim.fn.shellescape(text)), {
     bind_start = "beginning-of-line",
   })
 end, { desc = "fzf rg with exact search flags" })
 
 vim.keymap.set("n", "<leader>zo", function()
   local cword = vim.fn.expand "<cword>"
-  rg(("%s %s -- %s"):format(exact_search_flags, exclude_flags, vim.fn.shellescape(cword)), {
+  rg(("%s %s -- %s "):format(exact_search_flags, exclude_flags, vim.fn.shellescape(cword)), {
     bind_start = "beginning-of-line",
     exclude = { exclude_import_pattern, get_exclude_cursor_pattern() },
   })
@@ -383,52 +395,7 @@ vim.keymap.set("v", "<leader>zo", function()
   if text == "" then
     return
   end
-  rg(("%s %s -- %s"):format(exact_search_flags, exclude_flags, vim.fn.shellescape(text)), {
+  rg(("%s %s -- %s "):format(exact_search_flags, exclude_flags, vim.fn.shellescape(text)), {
     bind_start = "beginning-of-line",
   })
 end, { desc = "fzf rg with exact search, exclude flags" })
-
-local function get_stripped_filename()
-  local abs_path = vim.api.nvim_buf_get_name(0)
-
-  local start_idx = abs_path:find "wf_modules"
-  if start_idx == nil then
-    vim.notify("`wf_modules` not found in the filepath!", vim.log.levels.WARN)
-    return nil
-  end
-  local stripped_start = abs_path:sub(start_idx)
-  local dot_idx = stripped_start:find "%." -- % escapes
-  if dot_idx then
-    stripped_start = stripped_start:sub(1, dot_idx - 1)
-  end
-
-  return stripped_start
-end
-
-vim.keymap.set("n", "<leader>zw", function()
-  local stripped_filename = get_stripped_filename()
-  if stripped_filename == nil then
-    return
-  end
-
-  rg(("-- %s"):format(vim.fn.shellescape(stripped_filename)))
-end, { desc = "fzf rg starting with `wf_modules`" })
-
-vim.keymap.set("n", "<leader>yw", function()
-  local stripped_filename = get_stripped_filename()
-  if stripped_filename == nil then
-    return
-  end
-
-  h.utils.set_and_rotate(stripped_filename)
-end, { desc = "Yank a file name starting with `wf_modules`" })
-
-local single_select_opts = {
-  [[--bind='tab:up']],
-  [[--bind='shift-tab:down']],
-}
-
-vim.ui.select = fzf.ui_select_with {
-  height = 0.5,
-  options = h.tbl.extend({ [[--ghost='Select']] }, default_opts, single_select_opts),
-}
