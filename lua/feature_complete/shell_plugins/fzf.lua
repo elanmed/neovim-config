@@ -323,7 +323,6 @@ local exclude_flags = "-g '!*test*' -g '!*spec*' -g '!*.json'"
 --- @class RgOpts
 --- @field bind_start? string
 --- @field exclude? string[]
---- @field flags? string[]
 
 --- @param query? string query box text, shell-evaluated as rg arguments, e.g. "-S -F -- "
 --- @param opts? RgOpts
@@ -331,7 +330,7 @@ local function rg(query, opts)
   local rg_opts = vim.nonnil(opts, {})
   picker_title = "rg"
   fzf.rg {
-    flags = vim.list_extend(vim.nonnil(rg_opts.flags, {}), rg_base_flags),
+    flags = rg_base_flags,
     query = query,
     bind_start = rg_opts.bind_start,
     exclude = rg_opts.exclude,
@@ -361,7 +360,6 @@ vim.keymap.set("n", "<leader>zi", function()
   rg(("%s -S -F -- ''"):format(exclude_flags), {
     bind_start = "backward-char",
     exclude = { exclude_import_pattern, get_exclude_cursor_pattern() },
-    flags = { "-S", "-F" },
   })
 end, { desc = "fzf rg" })
 
