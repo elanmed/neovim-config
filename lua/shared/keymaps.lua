@@ -63,6 +63,7 @@ vim.keymap.set("v", "<C-/>", function()
   return comment .. reselect_last
 end, { expr = true, remap = true, desc = "Comment the visual selection" })
 
+-- TODO: good candidate to delete
 vim.keymap.set("n", "<leader>ur", function()
   require("helpers").utils.set_and_rotate(vim.fn.getreg "r")
 end)

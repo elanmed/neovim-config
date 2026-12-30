@@ -330,6 +330,7 @@ M.stage_file = function(name)
   return err
 end
 
+-- TODO: good candidate to delete
 vim.api.nvim_create_user_command(
   "Add",
   h.async.cb(function()
@@ -511,6 +512,7 @@ vim.keymap.set({ "n", "i" }, "<C-c>", function()
   end
 end, { desc = "Close floating windows" })
 
+-- TODO: good candidate to delete
 --- @param direction "next" | "prev"
 --- @param severity? vim.diagnostic.Severity
 M.next_prev_diagnostic = function(direction, severity)

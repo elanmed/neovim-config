@@ -1,13 +1,5 @@
 local h = require "helpers"
 
-vim.api.nvim_create_user_command("PrintHighlights", function()
-  vim.cmd "redir! > highlights.txt | silent hi | redir END"
-end, {})
-
-vim.api.nvim_create_user_command("PrintRemaps", function()
-  vim.cmd "redir! > remaps.txt | silent map | redir END"
-end, {})
-
 vim.api.nvim_create_user_command("Format", function()
   if vim.bo.readonly then
     return vim.notify("Aborting, readonly", vim.log.levels.WARN)
@@ -27,6 +19,7 @@ vim.api.nvim_create_user_command("Format", function()
   vim.cmd.write { mods = { silent = true } }
 end, {})
 
+-- TODO: good candidate to delete
 vim.api.nvim_create_user_command(
   "Snippet",
   h.async.cb(function(opts)

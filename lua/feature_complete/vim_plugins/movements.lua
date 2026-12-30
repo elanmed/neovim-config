@@ -3,6 +3,7 @@ vim.g.marks = {
   highlight_char_set = marks.char_sets.local_marks .. marks.char_sets.global_marks .. "<>^",
 }
 
+-- TODO: good candidate to delete
 vim.keymap.set("n", "]a", function()
   marks.navigate_buffer_marks { direction = "next" }
 end)
