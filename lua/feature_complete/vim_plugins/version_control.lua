@@ -2,9 +2,6 @@ vim.keymap.set("n", "L", "<Plug>GitHunksNextHunk")
 vim.keymap.set("n", "H", "<Plug>GitHunksPrevHunk")
 vim.keymap.set("n", "gh", "<Plug>GitHunksResetHunk")
 vim.keymap.set("v", "gh", "<Plug>GitHunksResetHunk")
--- TODO: good candidate to delete
-vim.keymap.set("n", "ga", "<Plug>GitHunksStageHunk")
-vim.keymap.set("v", "ga", "<Plug>GitHunksStageHunk")
 vim.keymap.set("n", "gH", "<Plug>GitHunksResetFile")
 vim.keymap.set("n", "<leader>d", function()
   require("git-diffs").toggle_multi_file_diff_view { diff_type = "worktree-index" }

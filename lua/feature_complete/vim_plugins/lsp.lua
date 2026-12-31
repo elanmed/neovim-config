@@ -330,27 +330,6 @@ M.stage_file = function(name)
   return err
 end
 
--- TODO: good candidate to delete
-vim.api.nvim_create_user_command(
-  "Add",
-  h.async.cb(function()
-    local name = M.get_stageable_buffer_name()
-
-    if name == nil then
-      return
-    end
-
-    local stage_err = M.stage_file(name)
-    if stage_err ~= nil then
-      vim.notify(stage_err, vim.log.levels.ERROR)
-      return
-    end
-
-    vim.notify("Staged", vim.log.levels.TRACE)
-  end),
-  {}
-)
-
 vim.api.nvim_create_user_command(
   "Commit",
   h.async.cb(function()
@@ -512,7 +491,6 @@ vim.keymap.set({ "n", "i" }, "<C-c>", function()
   end
 end, { desc = "Close floating windows" })
 
--- TODO: good candidate to delete
 --- @param direction "next" | "prev"
 --- @param severity? vim.diagnostic.Severity
 M.next_prev_diagnostic = function(direction, severity)

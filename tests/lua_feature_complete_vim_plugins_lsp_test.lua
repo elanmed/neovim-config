@@ -729,63 +729,6 @@ T["format_with_lsp"]["applies partial edits directly"] = function()
   MiniTest.expect.equality(child.fn.readfile(path), { "local a = 1" })
 end
 
-T["Add"] = MiniTest.new_set()
-
-T["Add"]["stages the current file with git add"] = function()
-  local path = child.lua_func(test_helpers.open_file_buffer, { "first" })
-  child.lua_func(test_helpers.stub_async_system, { git = { stdout = "" } })
-
-  child.cmd "Add"
-
-  expect_notifications { { name = "notify", args = { "Staged", vim.log.levels.TRACE } } }
-  MiniTest.expect.equality(test_helpers.get_calls(child, "async_system_calls"), {
-    { name = "system", args = { { "git", "add", "--", path } } },
-  })
-end
-
-T["Add"]["does not stage a buffer without a name"] = function()
-  child.lua_func(test_helpers.open_buffer, { "first" })
-  child.lua_func(test_helpers.stub_async_system, {})
-
-  child.cmd "Add"
-
-  expect_notifications {
-    { name = "notify", args = { "Buffer has no name, cannot stage", vim.log.levels.WARN } },
-  }
-  MiniTest.expect.equality(test_helpers.get_calls(child, "async_system_calls"), {})
-end
-
-T["Add"]["notifies the error when git add fails"] = function()
-  local path = child.lua_func(test_helpers.open_file_buffer, { "first" })
-  child.lua_func(test_helpers.stub_async_system, {
-    git = { err = "git add failed. Error: boom" },
-  })
-
-  child.cmd "Add"
-
-  expect_notifications {
-    { name = "notify", args = { "git add failed. Error: boom", vim.log.levels.ERROR } },
-  }
-  MiniTest.expect.equality(test_helpers.get_calls(child, "async_system_calls"), {
-    { name = "system", args = { { "git", "add", "--", path } } },
-  })
-end
-
-T["Add"]["does not stage a readonly buffer with unsaved changes"] = function()
-  local path = child.lua_func(test_helpers.open_file_buffer, { "first" })
-  child.bo.readonly = true
-  child.api.nvim_buf_set_lines(0, 1, 1, false, { "second" })
-  child.lua_func(test_helpers.stub_async_system, { git = { stdout = "" } })
-
-  child.cmd "Add"
-
-  expect_notifications {
-    { name = "notify", args = { "Aborting, readonly", vim.log.levels.WARN } },
-  }
-  MiniTest.expect.equality(test_helpers.get_calls(child, "async_system_calls"), {})
-  MiniTest.expect.equality(child.fn.readfile(path), { "first" })
-end
-
 T["Commit"] = MiniTest.new_set()
 
 T["Commit"]["commits the current file with a prefixed message"] = function()

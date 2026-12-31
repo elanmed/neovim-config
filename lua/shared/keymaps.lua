@@ -1,11 +1,4 @@
 vim.keymap.set("i", "<C-x><C-j>", "<C-x><C-]>", { desc = "Tag completion" })
-vim.keymap.set("i", "<C-p>", function()
-  if vim.fn.pumvisible() ~= 0 then
-    return "<C-p>"
-  else
-    return "<C-o>:Snippet<space>"
-  end
-end, { expr = true, desc = "Insert a snippet" })
 vim.keymap.set("n", "<leader>h", ":tab help<space>", { desc = ":help" })
 vim.keymap.set("n", "-", "<nop>", { desc = "Unmap dir map" })
 vim.keymap.set("n", "J", "gJ", { desc = "J without whitespace" })
@@ -62,20 +55,6 @@ vim.keymap.set("v", "<C-/>", function()
   local reselect_last = "gv"
   return comment .. reselect_last
 end, { expr = true, remap = true, desc = "Comment the visual selection" })
-
--- TODO: good candidate to delete
-vim.keymap.set("n", "<leader>ur", function()
-  require("helpers").utils.set_and_rotate(vim.fn.getreg "r")
-end)
-vim.keymap.set("n", "<leader>ua", function()
-  require("helpers").utils.set_and_rotate(vim.fn.getreg "a")
-end)
-vim.keymap.set("n", "<leader>ud", function()
-  require("helpers").utils.set_and_rotate(vim.fn.getreg "d")
-end)
-vim.keymap.set("n", "<leader>ub", function()
-  require("helpers").utils.set_and_rotate(vim.fn.getreg "b")
-end)
 
 vim.keymap.set("n", "<leader>yc", function()
   local z_register = [["z]]

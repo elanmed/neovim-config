@@ -1,36 +1,7 @@
 local marks = require "marks"
 vim.g.marks = {
-  highlight_char_set = marks.char_sets.local_marks .. marks.char_sets.global_marks .. "<>^",
+  highlight_char_set = "<>^",
 }
-
--- TODO: good candidate to delete
-vim.keymap.set("n", "]a", function()
-  marks.navigate_buffer_marks { direction = "next" }
-end)
-vim.keymap.set("n", "[a", function()
-  marks.navigate_buffer_marks { direction = "prev" }
-end)
-vim.keymap.set("n", "]r", function()
-  marks.navigate_global_marks { direction = "next" }
-end)
-vim.keymap.set("n", "[r", function()
-  marks.navigate_global_marks { direction = "prev" }
-end)
-vim.keymap.set("n", "<leader>ml", function()
-  marks.toggle_next_local_mark()
-end)
-vim.keymap.set("n", "<leader>mg", function()
-  marks.toggle_next_global_mark()
-end)
-vim.keymap.set("n", "<leader>me", function()
-  marks.refresh_signs()
-end)
-vim.keymap.set("n", "<leader>md", function()
-  marks.delete_buffer_marks()
-end)
-vim.keymap.set("n", "<leader>mf", function()
-  marks.global_marks_to_qf_list()
-end)
 
 vim.keymap.set("n", "<leader>mt", function()
   local cursor_first = vim.api.nvim_win_get_cursor(0)
